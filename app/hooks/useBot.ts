@@ -12,6 +12,22 @@ interface Return {
   getNextMove: () => Position | undefined;
 }
 
+  // put the below back in Game.tsx
+  // useEffect(() => {
+  //   if (!opponentIsBot || currentPlayer !== Player.Bot) return;
+
+  //   // to do: do fake delay here or something
+  //   const nextMove = getNextMove();
+  //   console.log('Game > Bot turn', {nextMove});
+  //   if (!nextMove) {
+  //     console.error('error, no Bot move!');
+  //     return;
+  //   }
+  //   updateRows({row: nextMove.row, col: nextMove.col, status: StatusValue.Bot});
+  //   updateTurn();
+  // });
+
+
 export default function useBot({
   rows,
   currentPlayer,

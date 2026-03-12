@@ -100,7 +100,6 @@ export default function useCounts({rows}: Props) {
     direction,
     countTracker,
   }: DirectionToCount) => {
-    console.log('useCounts > countInDirection() #1');
     if (status === StatusValue.Open || status === StatusValue.Ineligible) {
       return 0;
     }
@@ -109,8 +108,6 @@ export default function useCounts({rows}: Props) {
     let currentCol = start.col;
     let cellMatchesStatus = cellIsInUse(currentRow, currentCol, status);
     let isAlreadyCounted = countTracker[currentRow][currentCol];
-
-    console.log('useCounts > countInDirection() #2');
 
     if (isAlreadyCounted) {
       return 0;
@@ -130,8 +127,6 @@ export default function useCounts({rows}: Props) {
       cellMatchesStatus = cellIsInUse(currentRow, currentCol, status);
       isAlreadyCounted = countTracker[currentRow][currentCol];
     }
-
-    console.log('useCounts > countInDirection() #3');
 
     return count;
   };
@@ -196,7 +191,6 @@ export default function useCounts({rows}: Props) {
       });
     });
 
-    console.log('useCounts > isWinningPlay()');
     return hasFour;
   };
 

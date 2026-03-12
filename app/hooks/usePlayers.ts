@@ -14,7 +14,6 @@ export default function usePlayers() {
 
   const updateTurn = useCallback<ChangePlayerTurn>(() => {
     const isPlayerOne = currentPlayer === PlayerValue.PlayerOne;
-    console.log('usePlayers > updateTurn()');
     if (isPlayerOne) {
       const opponent = opponentIsBot ? PlayerValue.Bot : PlayerValue.PlayerTwo;
       setCurrentPlayer(opponent);

@@ -1,24 +1,26 @@
 import classNames from 'classnames';
-import type {Status, Player, UpdateRows} from '../types';
+import type {Status, Player} from '../types';
 import {Status as StatusValue} from '../types';
-import {statusForPlayer} from '../utils/utils';
 
 export default function Cell({
   row,
   col,
   status,
-  updateRows,
+  onCellClick,
+  disabled,
   currentPlayer,
 }: {
   row: number;
   col: number;
   status: Status;
-  updateRows: (updates: UpdateRows) => void;
+  onCellClick: (row: number, col: number) => void;
+  disabled: boolean;
   currentPlayer: Player;
 }) {
   const updateCell = () => {
+    if (disabled) return;
     if (status === StatusValue.Open) {
-      updateRows({row, col, status: statusForPlayer(currentPlayer)});
+      onCellClick(row, col);
     }
   };
 
@@ -28,11 +30,11 @@ export default function Cell({
 
   const cellClasses = classNames({
     cell: true,
-    'cell-ineligible': status === StatusValue.Ineligible,
+    'cell-ineligible': disabled || status === StatusValue.Ineligible,
     'cell-p1': isP1,
     'cell-p2': isP2,
     'cell-bot': isBot,
-    'cell-open': status === StatusValue.Open,
+    'cell-open': !disabled && status === StatusValue.Open,
   });
   const discClasses = classNames({
     disc: true,

@@ -30,9 +30,7 @@ export default function usePosition() {
   };
 
   const updateLastPlayedPosition = ({row, col}: Position) => {
-    console.log('usePosition > updateLastPlayedPosition() #1');
     if (isPositionValid({row, col})) {
-      console.log('usePosition > updateLastPlayedPosition() #2');
       setLastPlayedPosition({row, col});
     }
   };

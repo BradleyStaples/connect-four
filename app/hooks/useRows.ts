@@ -21,14 +21,12 @@ export default function useRows({callback}: Props) {
 
   const updateRows = useCallback(
     ({row, col, status}: UpdateRows) => {
-      console.log('useRows > updateRows()');
-      setRows((rows) => {
-        rows[row][col] = status;
-        if (row > 0 && rows[row - 1][col] === StatusValue.Ineligible) {
-          rows[row - 1][col] = StatusValue.Open;
-        }
-        return rows;
-      });
+      const newRows = [...rows];
+      newRows[row][col] = status;
+      if (row > 0 && newRows[row - 1][col] === StatusValue.Ineligible) {
+        newRows[row - 1][col] = StatusValue.Open;
+      }
+      setRows(newRows);
       callback?.({row, col, status});
     },
     [rows],
