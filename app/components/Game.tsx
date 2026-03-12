@@ -6,7 +6,7 @@ import useRows, {type UpdateRowsCallback} from '../hooks/useRows';
 import usePlayers from '../hooks/usePlayers';
 import useCounts from '../hooks/useCounts';
 import usePosition from '../hooks/usePosition';
-import useDropAnimationHook from '../hooks/useDropAnimationHook';
+import useDropAnimation from '../hooks/useDropAnimation';
 import {Status as StatusValue} from '../types';
 import {
   playerFromStatus,
@@ -26,14 +26,18 @@ export default function Game() {
   const {isWinningPlay} = useCounts({rows});
   const [hasWinner, setHasWinner] = useState(false);
 
-  const {handleCellClick, isAnimating, dropAnimationOverlay} =
-    useDropAnimationHook({
-      onDrop: ({row, col, player}) =>
-        updateRows({row, col, status: statusForPlayer(player)}),
-      isDropAllowed: (row, col) =>
-        !hasWinner && rows[row][col] === StatusValue.Open,
-      currentPlayer,
-    });
+  const {
+    handleCellClick,
+    isAnimating,
+    dropAnimationOverlay,
+    dropAnimationMask,
+  } = useDropAnimation({
+    onDrop: ({row, col, player}) =>
+      updateRows({row, col, status: statusForPlayer(player)}),
+    isDropAllowed: (row, col) =>
+      !hasWinner && rows[row][col] === StatusValue.Open,
+    currentPlayer,
+  });
 
   const getPlayStatusMessage = () => {
     return (
@@ -89,8 +93,8 @@ export default function Game() {
 
   return (
     <>
-      <div className='game-frame relative'>
-        <div className='grid grid-cols-7 grid-rows-6 gap-6 p-6'>
+      <div className='game-frame relative z-0'>
+        <div className='inset-0 grid grid-cols-7 grid-rows-6 gap-6 p-6'>
           {rows.map((row, rowIndex) =>
             row.map((Status, colIndex) => (
               <Cell
@@ -106,6 +110,7 @@ export default function Game() {
           )}
         </div>
         {dropAnimationOverlay}
+        {dropAnimationMask}
       </div>
       <footer>
         {statusMessage && <div className='my-8'>{statusMessage}</div>}

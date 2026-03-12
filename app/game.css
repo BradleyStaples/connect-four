@@ -1,7 +1,7 @@
-/* Disc colors and ring images (shared by board discs and falling-disc animation) */
 :root {
   --disc-size: 100px;
   --disc-border-radius: 50%;
+  --frame-color: #0c9ff6;
   --disc-p1-color: #ff0000;
   --disc-p1-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='100' ry='100' stroke='%23AF0000FF' stroke-width='20' stroke-dasharray='3%2c6' stroke-dashoffset='0' stroke-linecap='butt'/%3e%3c/svg%3e");
   --disc-p2-color: #fdfd00;
@@ -9,7 +9,7 @@
 }
 
 .game-frame {
-  background-color: #0c9ff6;
+  background-color: var(--frame-color);
 }
 
 .cell,
@@ -39,26 +39,49 @@
   background-image: var(--disc-p2-image);
 }
 
-.falling-disc-track {
-  --drop-y: 0px;
-  --drop-duration: 0.45s;
+.dropping-disc-frame {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   bottom: 0;
-  pointer-events: none;
 }
 
-.falling-disc {
+.dropping-disc-track {
+  --drop-y: 0px;
+  --drop-duration: 10.45s;
+}
+
+.dropping-disc {
   width: var(--disc-size);
   height: var(--disc-size);
   border-radius: var(--disc-border-radius);
-  position: absolute;
   left: calc(var(--disc-size) / 2);
   margin-left: calc(var(--disc-size) / 2 * -1);
   top: 0;
   animation: disc-drop var(--drop-duration) ease-in forwards;
+}
+
+.game-frame-mask {
+  background-color: transparent;
+}
+
+.mask-cell {
+  width: var(--disc-size);
+  height: var(--disc-size);
+}
+
+.mask-cell-hole {
+  width: var(--disc-size);
+  height: var(--disc-size);
+  border-radius: var(--disc-border-radius);
+  background: transparent;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 97%,
+    var(--frame-color) 100%
+  );
 }
 
 @keyframes disc-drop {
