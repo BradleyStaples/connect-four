@@ -1,7 +1,8 @@
 'use client';
 
-import {useEffect, useMemo, useState} from 'react';
+import {type ReactNode, useEffect, useMemo, useState} from 'react';
 import Cell from './Cell';
+import ModalSettings from './ModalSettings';
 import useRows, {type UpdateRowsCallback} from '../hooks/useRows';
 import usePlayers from '../hooks/usePlayers';
 import useCounts from '../hooks/useCounts';
@@ -17,8 +18,9 @@ import {
 export default function Game() {
   const {getLastPlayedPosition, valueIsPosition, updateLastPlayedPosition} =
     usePosition();
-  const {currentPlayer, updateTurn, opponents} = usePlayers();
-  const updateRowsCallback = ({row, col, status}: UpdateRowsCallback) => {
+  const {currentPlayer, updateTurn, opponents, toggleOponentType} =
+    usePlayers();
+  const updateRowsCallback = ({row, col}: UpdateRowsCallback) => {
     updateTurn();
     updateLastPlayedPosition({row, col});
   };
@@ -35,21 +37,10 @@ export default function Game() {
       currentPlayer,
     });
 
-  const getPlayStatusMessage = () => {
-    return (
-      <>
-        <div>Play mode: Player 1 vs {opponents.current}.</div>
-        <div>
-          The current turn is <strong>{currentPlayer}</strong>.
-        </div>
-      </>
-    );
-  };
-
-  const [statusMessage, setStatusMessage] = useState(getPlayStatusMessage());
+  const [winMessage, setWinMessage] = useState<ReactNode | null>(null);
 
   // to do
-  // * winning condition
+  // * bosrd full condition
   // * new game / setup modal
   //    - pill to toggle between Bot / Player 2
   //    - Bot difficulty dropdown = random % of mistakes
@@ -76,19 +67,22 @@ export default function Game() {
 
   useEffect(() => {
     if (lastPlayWon) {
-      setStatusMessage(
+      setWinMessage(
         <span>
           <strong>{winningPlayer}</strong> is the winner!
         </span>,
       );
       setHasWinner(true);
-    } else {
-      setStatusMessage(getPlayStatusMessage());
     }
   }, [currentPlayer, lastPlayWon, opponents.current]);
 
   return (
     <>
+      {winMessage && <div className='my-8'>{winMessage}</div>}
+      <ModalSettings
+        opponents={opponents}
+        toggleOponentType={toggleOponentType}
+      />
       <div className='game-frame relative z-10'>
         <div className='grid grid-cols-7 grid-rows-6 gap-4 p-4'>
           {rows.map((row, rowIndex) =>
@@ -107,15 +101,6 @@ export default function Game() {
         </div>
         {dropAnimationOverlay}
       </div>
-      <footer>
-        {statusMessage && <div className='my-8'>{statusMessage}</div>}
-        {/* <button
-          className='rounded-md bg-sky-500 p-2 px-6 text-lg text-white hover:bg-sky-300'
-          onClick={toggleOponentType}
-        >
-          Make opponent {opponents.next.replace('vs ', '')}
-        </button> */}
-      </footer>
     </>
   );
 }
