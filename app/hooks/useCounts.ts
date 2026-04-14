@@ -87,9 +87,10 @@ export default function useCounts({rows}: Props) {
   );
 
   const cellIsInUse = useCallback(
-    (row: number, col: number, status: Status) => {
+    (row: number, col: number, statuses: Status | Status[]) => {
+      const statusesToCheck = Array.isArray(statuses) ? statuses : [statuses];
       const isValidCell = cellIsValid(row, col);
-      return isValidCell ? status === rows[row][col] : false;
+      return isValidCell ? statusesToCheck.includes(rows[row][col]) : false;
     },
     [rows],
   );
@@ -194,5 +195,25 @@ export default function useCounts({rows}: Props) {
     return hasFour;
   };
 
-  return {countsForPlayer, isWinningPlay};
+  const isBoardFull = useMemo(() => {
+    let currentRow = 0;
+    let currentCol = 0;
+    let hasEmptyCells = false;
+    const emptyStatuses = [StatusValue.Open, StatusValue.Ineligible];
+
+    Object.keys(lines).forEach((lineName) => {
+      const directions = lines[lineName];
+      directions.forEach((direction) => {
+        while (!hasEmptyCells) {
+          hasEmptyCells = cellIsInUse(currentRow, currentCol, emptyStatuses);
+          currentRow = currentRow + direction.y;
+          currentCol = currentCol + direction.x;
+        }
+      });
+    });
+    // board is full if there are no cells that are empty
+    return !hasEmptyCells;
+  }, [rows]);
+
+  return {countsForPlayer, isWinningPlay, isBoardFull};
 }

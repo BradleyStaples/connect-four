@@ -1,11 +1,15 @@
 :root {
   --disc-size: 80px;
+  --disc-size-small: 20px;
   --disc-border-radius: 50%;
   --frame-color: #0c9ff6;
+  --frame-top-color: #81d0ff;
   --disc-p1-color: #ff0000;
   --disc-p1-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='100' ry='100' stroke='%23AF0000FF' stroke-width='20' stroke-dasharray='3%2c6' stroke-dashoffset='0' stroke-linecap='butt'/%3e%3c/svg%3e");
+  --disc-p1-image-small: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' stroke='%23AF0000FF' stroke-width='8' stroke-dasharray='2%2c5' stroke-dashoffset='3' stroke-linecap='butt'/%3e%3c/svg%3e");
   --disc-p2-color: #fdfd00;
   --disc-p2-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='100' ry='100' stroke='%23CECE00FF' stroke-width='20' stroke-dasharray='3%2c6' stroke-dashoffset='0' stroke-linecap='butt'/%3e%3c/svg%3e");
+  --disc-p2-image-small: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' stroke='%23CECE00FF' stroke-width='8' stroke-dasharray='2%2c5' stroke-dashoffset='3' stroke-linecap='butt'/%3e%3c/svg%3e");
   --disc-mask-size: calc(var(--disc-size) + 16px);
 }
 
@@ -29,15 +33,40 @@
   background-color: #ccc;
 }
 
-.disc-p1 {
+.disc-p1,
+.player-color-p1 {
   background-color: var(--disc-p1-color);
   background-image: var(--disc-p1-image);
 }
 
 .disc-p2,
-.disc-bot {
+.disc-bot,
+.player-color-p2,
+.player-color-bot {
   background-color: var(--disc-p2-color);
   background-image: var(--disc-p2-image);
+}
+
+.player-banner {
+  background-color: var(--frame-top-color);
+}
+
+.player-color {
+  display: inline-block;
+  vertical-align: middle;
+  width: var(--disc-size-small);
+  height: var(--disc-size-small);
+  border-radius: var(--disc-border-radius);
+}
+.player-color-p1 {
+  background-color: var(--disc-p1-color);
+  background-image: var(--disc-p1-image-small);
+}
+
+.player-color-p2,
+.player-color-bot {
+  background-color: var(--disc-p2-color);
+  background-image: var(--disc-p2-image-small);
 }
 
 .dropping-disc-frame {

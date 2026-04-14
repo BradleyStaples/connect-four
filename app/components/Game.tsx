@@ -1,6 +1,7 @@
 'use client';
 
 import {type ReactNode, useEffect, useMemo, useState} from 'react';
+import classNames from 'classnames';
 import Cell from './Cell';
 import ModalSettings from './ModalSettings';
 import useRows, {type UpdateRowsCallback} from '../hooks/useRows';
@@ -8,7 +9,7 @@ import usePlayers from '../hooks/usePlayers';
 import useCounts from '../hooks/useCounts';
 import usePosition from '../hooks/usePosition';
 import useDropAnimation from '../hooks/useDropAnimation';
-import {Status as StatusValue} from '../types';
+import {Status, Player} from '../types';
 import {
   playerFromStatus,
   statusIsPlayer,
@@ -18,32 +19,33 @@ import {
 export default function Game() {
   const {getLastPlayedPosition, valueIsPosition, updateLastPlayedPosition} =
     usePosition();
-  const {currentPlayer, updateTurn, opponents, toggleOponentType} =
+  const {currentPlayer, updateTurn, opponentIsBot, toggleOponentType} =
     usePlayers();
   const updateRowsCallback = ({row, col}: UpdateRowsCallback) => {
     updateTurn();
     updateLastPlayedPosition({row, col});
   };
   const {rows, updateRows} = useRows({callback: updateRowsCallback});
-  const {isWinningPlay} = useCounts({rows});
-  const [hasWinner, setHasWinner] = useState(false);
-
+  const {isWinningPlay, isBoardFull} = useCounts({rows});
+  const [gameIsOver, setGameIsOver] = useState(false);
+  const [winMessage, setWinMessage] = useState<ReactNode | null>(null);
   const {startDropAnimation, isAnimating, dropAnimationOverlay} =
     useDropAnimation({
       onDrop: ({row, col, player}) =>
         updateRows({row, col, status: statusForPlayer(player)}),
       isDropAllowed: (row, col) =>
-        !hasWinner && rows[row][col] === StatusValue.Open,
+        !gameIsOver && rows[row][col] === Status.Open,
       currentPlayer,
     });
 
-  const [winMessage, setWinMessage] = useState<ReactNode | null>(null);
-
   // to do
-  // * bosrd full condition
+  // * handle board full condition
+  //      bug: when first cell of top row is clicked, rest become ineligible ??
+  // * handle when win is impossible ??
+  // * bot strategy
   // * new game / setup modal
-  //    - pill to toggle between Bot / Player 2
   //    - Bot difficulty dropdown = random % of mistakes
+  // * reset button
 
   const lastPlayedPosition = getLastPlayedPosition();
 
@@ -51,7 +53,7 @@ export default function Game() {
     const positionIsValid = valueIsPosition(lastPlayedPosition);
     const status = positionIsValid
       ? rows[lastPlayedPosition.row][lastPlayedPosition.col]
-      : StatusValue.Ineligible;
+      : Status.Ineligible;
     const winningPlayer = statusIsPlayer(status)
       ? playerFromStatus(status)
       : undefined;
@@ -72,15 +74,42 @@ export default function Game() {
           <strong>{winningPlayer}</strong> is the winner!
         </span>,
       );
-      setHasWinner(true);
+      setGameIsOver(true);
+    } else if (isBoardFull) {
+      setWinMessage(
+        <span>
+          <strong>TIE!</strong> The board is full, no one wins.
+        </span>,
+      );
+      setGameIsOver(true);
     }
-  }, [currentPlayer, lastPlayWon, opponents.current]);
+  }, [lastPlayWon, isBoardFull]);
+
+  const playerDisplay = useMemo(() => {
+    const playerColorClass = classNames({
+      'mx-2': true,
+      'player-color': true,
+      'player-color-p1': currentPlayer === Player.PlayerOne,
+      'player-color-p2': currentPlayer === Player.PlayerTwo,
+      'player-color-bot': currentPlayer === Player.Bot,
+    });
+
+    return (
+      <div className='player-banner flex w-full flex-col items-start gap-6 sm:items-center'>
+        <p className='w-full p-4 text-left sm:text-center'>
+          Current Player: <strong>{currentPlayer}</strong>
+          <span className={playerColorClass}></span>
+        </p>
+      </div>
+    );
+  }, [currentPlayer]);
 
   return (
     <>
       {winMessage && <div className='my-8'>{winMessage}</div>}
+      {playerDisplay}
       <ModalSettings
-        opponents={opponents}
+        opponentIsBot={opponentIsBot}
         toggleOponentType={toggleOponentType}
       />
       <div className='game-frame relative z-10'>
@@ -93,7 +122,7 @@ export default function Game() {
                 col={colIndex}
                 status={Status}
                 onCellClick={startDropAnimation}
-                disabled={hasWinner || isAnimating}
+                disabled={gameIsOver || isAnimating}
                 currentPlayer={currentPlayer}
               />
             )),
