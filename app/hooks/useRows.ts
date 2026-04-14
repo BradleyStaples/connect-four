@@ -25,7 +25,7 @@ export default function useRows({callback}: Props) {
 
   const updateRows = useCallback(
     ({row, col, status}: UpdateRows) => {
-      const newRows = [...rows];
+      const newRows = rows.map((r) => [...r]);
       newRows[row][col] = status;
       if (row > 0 && newRows[row - 1][col] === StatusValue.Ineligible) {
         newRows[row - 1][col] = StatusValue.Open;

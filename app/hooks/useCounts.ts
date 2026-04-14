@@ -200,23 +200,12 @@ export default function useCounts({rows}: Props) {
   };
 
   const isBoardFull = useMemo(() => {
-    let currentRow = 0;
-    let currentCol = 0;
-    let hasEmptyCells = false;
-    const emptyStatuses = [StatusValue.Open, StatusValue.Ineligible];
-
-    Object.keys(lines).forEach((lineName) => {
-      const directions = lines[lineName];
-      directions.forEach((direction) => {
-        while (!hasEmptyCells) {
-          hasEmptyCells = cellIsInUse(currentRow, currentCol, emptyStatuses);
-          currentRow = currentRow + direction.y;
-          currentCol = currentCol + direction.x;
-        }
-      });
-    });
-    // board is full if there are no cells that are empty
-    return !hasEmptyCells;
+    return rows.every((row) =>
+      row.every(
+        (cell) =>
+          cell !== StatusValue.Open && cell !== StatusValue.Ineligible,
+      ),
+    );
   }, [rows]);
 
   return {countsForPlayer, isWinningPlay, isBoardFull};

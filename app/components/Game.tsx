@@ -46,9 +46,7 @@ export default function Game() {
 
   /*
   to do
-    * handle board full condition
-      * bug: when first cell of top row is clicked, rest become ineligible ??
-    * handle when win is impossible ?
+    * handle when board is not full, but no win is possible ?
     * real bot strategy
     * new game / setup modal
       * Bot difficulty dropdown = random % of mistakes
