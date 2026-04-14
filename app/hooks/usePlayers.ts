@@ -20,6 +20,11 @@ export default function usePlayers() {
 
   const toggleOponentType = () => {
     setOpponentIsBot((state) => !state);
+    if (currentPlayer === PlayerValue.PlayerTwo && !opponentIsBot) {
+      setCurrentPlayer(PlayerValue.Bot);
+    } else if (currentPlayer === PlayerValue.Bot && opponentIsBot) {
+      setCurrentPlayer(PlayerValue.PlayerTwo);
+    }
   };
 
   return {currentPlayer, opponentIsBot, updateTurn, toggleOponentType};

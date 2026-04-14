@@ -11,7 +11,11 @@ import type {
   Status,
 } from '../types';
 import {Status as StatusValue, type RowsCountTracker} from '../types';
-import {statusForPlayer, createRowsCountTracker} from '../utils/utils';
+import {
+  statusForPlayer,
+  createRowsCountTracker,
+  createEmptyRows,
+} from '../utils/utils';
 import usePosition from './usePosition';
 
 type Counts = {[k: string]: number};

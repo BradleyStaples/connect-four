@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import Cell from './Cell';
 import ModalSettings from './ModalSettings';
 import useRows, {type UpdateRowsCallback} from '../hooks/useRows';
+import useBot from '../hooks/useBot';
 import usePlayers from '../hooks/usePlayers';
 import useCounts from '../hooks/useCounts';
 import usePosition from '../hooks/usePosition';
@@ -26,7 +27,12 @@ export default function Game() {
     updateLastPlayedPosition({row, col});
   };
   const {rows, updateRows} = useRows({callback: updateRowsCallback});
-  const {isWinningPlay, isBoardFull} = useCounts({rows});
+  const {countsForPlayer, isWinningPlay, isBoardFull} = useCounts({rows});
+  const {getNextMove, pauseToThink, thinkingOverlay} = useBot({
+    rows,
+    currentPlayer,
+    opponentIsBot,
+  });
   const [gameIsOver, setGameIsOver] = useState(false);
   const [winMessage, setWinMessage] = useState<ReactNode | null>(null);
   const {startDropAnimation, isAnimating, dropAnimationOverlay} =
@@ -38,14 +44,17 @@ export default function Game() {
       currentPlayer,
     });
 
-  // to do
-  // * handle board full condition
-  //      bug: when first cell of top row is clicked, rest become ineligible ??
-  // * handle when win is impossible ??
-  // * bot strategy
-  // * new game / setup modal
-  //    - Bot difficulty dropdown = random % of mistakes
-  // * reset button
+  /*
+  to do
+    * handle board full condition
+      * bug: when first cell of top row is clicked, rest become ineligible ??
+    * handle when win is impossible ?
+    * real bot strategy
+    * new game / setup modal
+      * Bot difficulty dropdown = random % of mistakes
+    * reset button
+    * game frame feet at bottom to look like real version
+  */
 
   const lastPlayedPosition = getLastPlayedPosition();
 
@@ -66,6 +75,19 @@ export default function Game() {
         : false;
     return {lastPlayWon, winningPlayer};
   }, [lastPlayedPosition]);
+
+  useEffect(() => {
+    if (!opponentIsBot || currentPlayer !== Player.Bot) return;
+
+    const nextMove = getNextMove();
+    if (!nextMove) {
+      console.error('error, no Bot move!');
+      return;
+    }
+    pauseToThink(() => {
+      startDropAnimation(nextMove.row, nextMove.col);
+    });
+  }, [opponentIsBot, currentPlayer]);
 
   useEffect(() => {
     if (lastPlayWon) {
@@ -95,7 +117,7 @@ export default function Game() {
     });
 
     return (
-      <div className='player-banner flex w-full flex-col items-start gap-6 sm:items-center'>
+      <div className='player-banner flex w-full flex-col items-start gap-6 rounded-t-xl sm:items-center'>
         <p className='w-full p-4 text-left sm:text-center'>
           Current Player: <strong>{currentPlayer}</strong>
           <span className={playerColorClass}></span>
@@ -128,6 +150,7 @@ export default function Game() {
             )),
           )}
         </div>
+        {thinkingOverlay}
         {dropAnimationOverlay}
       </div>
     </>

@@ -49,6 +49,8 @@
 
 .player-banner {
   background-color: var(--frame-top-color);
+  background: linear-gradient(var(--frame-top-color) 20%, var(--frame-color));
+  border-bottom: 3px dashed var(--frame-color);
 }
 
 .player-color {
@@ -103,4 +105,10 @@
   to {
     transform: translateY(var(--drop-y));
   }
+}
+
+.thinking-spinner > svg {
+  position: absolute;
+  top: 170px;
+  left: 219px;
 }
