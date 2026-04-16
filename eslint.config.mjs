@@ -1,12 +1,16 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
+import {defineConfig, globalIgnores} from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
-const eslintConfig = defineConfig([
+const config = defineConfig([
   ...nextVitals,
   ...nextTs,
-  ...eslintConfigPrettier,
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['warn', {varsIgnorePattern: '_'}],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -16,5 +20,6 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
   ]),
 ]);
+const eslintConfig = [...config, eslintConfigPrettier];
 
 export default eslintConfig;

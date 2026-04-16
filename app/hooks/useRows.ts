@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {Rows, UpdateRows} from '../types';
 import {Status as StatusValue, type Status} from '../types';
 import {createEmptyRows} from '../utils/utils';
@@ -18,10 +18,11 @@ interface Props {
 export default function useRows({callback}: Props) {
   const initialRows = useMemo<Rows>(() => createEmptyRows(), []);
   const [rows, setRows] = useState(initialRows);
-  // use callbackRef so rows doesn't make use of stale callback when
-  // opponentIsBot is changed elsewhere
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  });
 
   const updateRows = useCallback(
     ({row, col, status}: UpdateRows) => {

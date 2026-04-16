@@ -34,7 +34,7 @@ export const isCellInBounds = (position: Position) => {
 
 export const createEmptyRows = () => {
   const rows: Rows = new Array(ROW_MAX).fill([]);
-  return rows.map((_: any, rowIndex: number) => {
+  return rows.map((_: Status[], rowIndex: number) => {
     const status =
       rowIndex === ROW_MAX - 1 ? StatusValue.Open : StatusValue.Ineligible;
     return new Array(COL_MAX).fill(status);
@@ -42,7 +42,7 @@ export const createEmptyRows = () => {
 };
 
 export const createRowsCountTracker = (): RowsCountTracker => {
-  return new Array(ROW_MAX).fill([]).map((_) => {
+  return new Array(ROW_MAX).fill([]).map(() => {
     return new Array(COL_MAX).fill(undefined);
   });
 };

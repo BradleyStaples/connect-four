@@ -1,8 +1,8 @@
 import {type ReactNode, useState} from 'react';
-import {SpinnerRoundFilled, SpinnerDotted} from 'spinners-react';
+import {SpinnerDotted} from 'spinners-react';
 import type {Position, Rows, Player} from '../types';
 import {Status, Player as PlayerValue} from '../types';
-import useCounts from './useCounts';
+// import useCounts from './useCounts';
 
 interface Props {
   rows: Rows;
@@ -22,7 +22,7 @@ export default function useBot({
   opponentIsBot,
 }: Props): Return {
   const [isThinking, setIsThinking] = useState(false);
-  const {countsForPlayer, isWinningPlay} = useCounts({rows});
+  // const {countsForPlayer, isWinningPlay} = useCounts({rows});
 
   const getNextMove = () => {
     if (opponentIsBot === false || currentPlayer !== PlayerValue.Bot) {
@@ -42,12 +42,12 @@ export default function useBot({
       return false;
     });
 
-    if (firstOpenPosition) {
-      const counts = countsForPlayer({
-        currentPlayer,
-        initialCountPosition: firstOpenPosition,
-      });
-    }
+    // if (firstOpenPosition) {
+    //   const counts = countsForPlayer({
+    //     currentPlayer,
+    //     initialCountPosition: firstOpenPosition,
+    //   });
+    // }
 
     return firstOpenPosition;
   };
@@ -73,12 +73,6 @@ export default function useBot({
         aria-hidden
       >
         <div className='thinking-spinner absolute inset-0'>
-          {/* <SpinnerRoundFilled
-            size={250}
-            thickness={120}
-            speed={150}
-            color='rgba(253, 253, 0, 0.9)'
-          /> */}
           <SpinnerDotted
             size={250}
             thickness={120}

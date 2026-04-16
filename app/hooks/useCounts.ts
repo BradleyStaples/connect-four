@@ -11,11 +11,7 @@ import type {
   Status,
 } from '../types';
 import {Status as StatusValue, type RowsCountTracker} from '../types';
-import {
-  statusForPlayer,
-  createRowsCountTracker,
-  createEmptyRows,
-} from '../utils/utils';
+import {statusForPlayer, createRowsCountTracker} from '../utils/utils';
 import usePosition from './usePosition';
 
 type Counts = {[k: string]: number};
@@ -77,7 +73,7 @@ export default function useCounts({rows}: Props) {
       diagonalBackwards: [directions.topLeft, directions.bottomRight],
     };
     return lines;
-  }, []);
+  }, [directions]);
 
   const cellIsValid = useCallback(
     (row: number, col: number) => {
@@ -87,7 +83,7 @@ export default function useCounts({rows}: Props) {
       const currentRowIsArray = rowIsArray && Array.isArray(rows[row]);
       return currentRowIsArray;
     },
-    [rows],
+    [rows, isPositionValid],
   );
 
   const cellIsInUse = useCallback(
@@ -96,7 +92,7 @@ export default function useCounts({rows}: Props) {
       const isValidCell = cellIsValid(row, col);
       return isValidCell ? statusesToCheck.includes(rows[row][col]) : false;
     },
-    [rows],
+    [rows, cellIsValid],
   );
 
   const countInDirection = ({
@@ -202,8 +198,7 @@ export default function useCounts({rows}: Props) {
   const isBoardFull = useMemo(() => {
     return rows.every((row) =>
       row.every(
-        (cell) =>
-          cell !== StatusValue.Open && cell !== StatusValue.Ineligible,
+        (cell) => cell !== StatusValue.Open && cell !== StatusValue.Ineligible,
       ),
     );
   }, [rows]);

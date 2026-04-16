@@ -12,12 +12,6 @@ export enum Player {
   Bot = 'Computer',
 }
 
-export enum Disc {
-  PlayerOne = 'Red',
-  PlayerTwo = 'Yellow',
-  Bot = 'Yellow',
-}
-
 export type ChangePlayerTurn = () => void;
 
 export type Rows = Status[][];
@@ -26,7 +20,7 @@ export interface UpdateRows extends Position {
   status: Status;
 }
 
-export type RowsCountTracker = (Boolean | undefined)[][];
+export type RowsCountTracker = (boolean | undefined)[][];
 
 export interface Position {
   row: number;

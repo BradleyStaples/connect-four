@@ -19,11 +19,11 @@ interface Props {
   onDrop: ({row, col, player}: DroppingDisc) => void;
   isDropAllowed: (row: number, col: number) => boolean;
   currentPlayer: Player;
+  setIsDisabled: (newState: boolean) => void;
 }
 
 interface HookReturn {
   startDropAnimation: (row: number, col: number) => void;
-  isAnimating: boolean;
   dropAnimationOverlay: React.ReactNode;
 }
 
@@ -31,22 +31,26 @@ export default function useDropAnimation({
   onDrop,
   isDropAllowed,
   currentPlayer,
+  setIsDisabled,
 }: Props): HookReturn {
   const [droppingDisc, setDroppingDisc] = useState<DroppingDisc | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onDropRef = useRef(onDrop);
-  onDropRef.current = onDrop;
 
   const getRowDelta = (row: number) => {
     return ROW_MAX - 1 - row;
   };
 
-  const getDropDuration = (row: number) => {
+  useEffect(() => {
+    onDropRef.current = onDrop;
+  });
+
+  const getDropDuration = useCallback((row: number) => {
     const base = DROP_DURATION;
     const fewerRows = getRowDelta(row);
     const perRowTiming = 100;
     return base - fewerRows * perRowTiming;
-  };
+  }, []);
 
   const startDropAnimation = useCallback(
     (row: number, col: number) => {
@@ -56,10 +60,17 @@ export default function useDropAnimation({
       timeoutRef.current = setTimeout(() => {
         onDropRef.current({row, col, player});
         setDroppingDisc(null);
+        setIsDisabled(false);
         timeoutRef.current = null;
       }, getDropDuration(row));
     },
-    [droppingDisc, currentPlayer, isDropAllowed],
+    [
+      droppingDisc,
+      currentPlayer,
+      isDropAllowed,
+      getDropDuration,
+      setIsDisabled,
+    ],
   );
 
   useEffect(
@@ -115,11 +126,7 @@ export default function useDropAnimation({
         )}
       </div>
     );
-  }, [droppingDisc]);
+  }, [droppingDisc, getDropDuration]);
 
-  return {
-    startDropAnimation,
-    isAnimating: droppingDisc !== null,
-    dropAnimationOverlay,
-  };
+  return {startDropAnimation, dropAnimationOverlay};
 }

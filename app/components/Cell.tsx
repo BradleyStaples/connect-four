@@ -1,22 +1,16 @@
 import classNames from 'classnames';
-import type {Status, Player} from '../types';
+import type {Status} from '../types';
 import {Status as StatusValue} from '../types';
 
-export default function Cell({
-  row,
-  col,
-  status,
-  onCellClick,
-  disabled,
-  currentPlayer,
-}: {
+interface Props {
   row: number;
   col: number;
   status: Status;
   onCellClick: (row: number, col: number) => void;
   disabled: boolean;
-  currentPlayer: Player;
-}) {
+}
+
+export default function Cell({row, col, status, onCellClick, disabled}: Props) {
   const updateCell = () => {
     if (disabled) return;
     if (status === StatusValue.Open) {
