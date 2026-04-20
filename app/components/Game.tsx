@@ -20,13 +20,18 @@ import {
 export default function Game() {
   const {getLastPlayedPosition, valueIsPosition, updateLastPlayedPosition} =
     usePosition();
-  const {currentPlayer, updateTurn, opponentIsBot, toggleOponentType} =
-    usePlayers();
+  const {
+    currentPlayer,
+    updateTurn,
+    opponentIsBot,
+    toggleOponentType,
+    resetTurnOrder,
+  } = usePlayers();
   const updateRowsCallback = ({row, col}: UpdateRowsCallback) => {
     updateTurn();
     updateLastPlayedPosition({row, col});
   };
-  const {rows, updateRows} = useRows({callback: updateRowsCallback});
+  const {rows, updateRows, resetRows} = useRows({callback: updateRowsCallback});
   const {isWinningPlay, isBoardFull} = useCounts({rows});
   const {getNextMove, pauseToThink, thinkingOverlay} = useBot({
     rows,
@@ -36,7 +41,7 @@ export default function Game() {
   const [gameHasStarted, setGameHasStarted] = useState(false);
   const [gameIsOver, setGameIsOver] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
-  const [winMessage, setWinMessage] = useState<ReactNode | null>(null);
+  const [winMessage, setWinMessage] = useState<ReactNode>(null);
   const {startDropAnimation, dropAnimationOverlay} = useDropAnimation({
     onDrop: ({row, col, player}) =>
       updateRows({row, col, status: statusForPlayer(player)}),
@@ -47,7 +52,6 @@ export default function Game() {
 
   /*
   to do
-    * reset button once game has started
     * game frame feet at bottom to look like real version
     * testing
   */
@@ -134,6 +138,17 @@ export default function Game() {
     startDropAnimation(row, col);
   };
 
+  const handleReset = () => {
+    if (window.confirm('Are you sure you wish to reset?')) {
+      resetRows();
+      resetTurnOrder();
+      setGameHasStarted(false);
+      setIsDisabled(false);
+      setGameIsOver(false);
+      setWinMessage(null);
+    }
+  };
+
   return (
     <>
       {playerDisplay}
@@ -161,6 +176,7 @@ export default function Game() {
         opponentIsBot={opponentIsBot}
         toggleOponentType={toggleOponentType}
         gameHasStarted={gameHasStarted}
+        onReset={handleReset}
       />
     </>
   );

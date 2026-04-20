@@ -18,6 +18,10 @@ export default function usePlayers() {
     }
   }, [currentPlayer, opponentIsBot]);
 
+  const resetTurnOrder = () => {
+    setCurrentPlayer(PlayerValue.PlayerOne);
+  };
+
   const toggleOponentType = () => {
     setOpponentIsBot((state) => !state);
     if (currentPlayer === PlayerValue.PlayerTwo && !opponentIsBot) {
@@ -27,5 +31,11 @@ export default function usePlayers() {
     }
   };
 
-  return {currentPlayer, opponentIsBot, updateTurn, toggleOponentType};
+  return {
+    currentPlayer,
+    opponentIsBot,
+    updateTurn,
+    toggleOponentType,
+    resetTurnOrder,
+  };
 }

@@ -24,6 +24,10 @@ export default function useRows({callback}: Props) {
     callbackRef.current = callback;
   });
 
+  const resetRows = () => {
+    setRows(initialRows);
+  };
+
   const updateRows = useCallback(
     ({row, col, status}: UpdateRows) => {
       const newRows = rows.map((r) => [...r]);
@@ -36,5 +40,5 @@ export default function useRows({callback}: Props) {
     },
     [rows],
   );
-  return {rows, updateRows};
+  return {rows, updateRows, resetRows};
 }
