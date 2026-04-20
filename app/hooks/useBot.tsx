@@ -23,14 +23,18 @@ export default function useBot({
 }: Props): Return {
   const [isThinking, setIsThinking] = useState(false);
 
-  const getOpenMoves = (): Position[] => {
+  const getOpenMovesForBoard = (board: Rows): Position[] => {
     const moves: Position[] = [];
-    rows.forEach((row, rowIndex) => {
+    board.forEach((row, rowIndex) => {
       row.forEach((cell, colIndex) => {
         if (cell === Status.Open) moves.push({row: rowIndex, col: colIndex});
       });
     });
     return moves;
+  };
+
+  const getOpenMoves = (): Position[] => {
+    return getOpenMovesForBoard(rows);
   };
 
   const cloneRowsWithMove = (move: Position): Rows => {
@@ -39,8 +43,12 @@ export default function useBot({
     return next;
   };
 
-  const cloneRowsWithStatusAtMove = (move: Position, status: Status): Rows => {
-    const next = rows.map((r) => [...r]);
+  const cloneBoardWithStatusAtMove = (
+    board: Rows,
+    move: Position,
+    status: Status,
+  ): Rows => {
+    const next = board.map((r) => [...r]);
     next[move.row][move.col] = status;
     return next;
   };
@@ -78,11 +86,30 @@ export default function useBot({
     return hasFour;
   };
 
-  const getImmediateWinningMovesForStatus = (status: Status) => {
-    const openMoves = getOpenMoves();
+  const getImmediateWinningMovesForStatusOnBoard = (
+    board: Rows,
+    status: Status,
+  ) => {
+    const openMoves = getOpenMovesForBoard(board);
     return openMoves.filter((move) => {
-      const next = cloneRowsWithStatusAtMove(move, status);
+      const next = cloneBoardWithStatusAtMove(board, move, status);
       return isWinningPlayForStatus(next, status, move);
+    });
+  };
+
+  const getImmediateWinningMovesForStatus = (status: Status) => {
+    return getImmediateWinningMovesForStatusOnBoard(rows, status);
+  };
+
+  const getForkSetupMovesForStatus = (status: Status) => {
+    const openMoves = getOpenMoves();
+    return openMoves.filter((setupMove) => {
+      const afterSetup = cloneBoardWithStatusAtMove(rows, setupMove, status);
+      const immediateWinsAfterSetup = getImmediateWinningMovesForStatusOnBoard(
+        afterSetup,
+        status,
+      );
+      return immediateWinsAfterSetup.length >= 2;
     });
   };
 
@@ -147,28 +174,50 @@ export default function useBot({
     const openMoves = getOpenMoves();
     if (openMoves.length === 0) return undefined;
 
-    // 1) If Player 1 has an immediate winning move, block it if possible.
+    // 1) If the bot can win immediately, do it.
+    // 2) If Player 1 has an immediate winning move, block it if possible.
+    // 3) If not, Player 1 has created a fork-setup move that will create a
+    //    dual-threat 3-move play, block that after only 2 moves to prevent
+    //    the future 3rd from being unbeatable.
+    const botWinningMoves = getImmediateWinningMovesForStatus(Status.Bot);
     const p1WinningMoves = getImmediateWinningMovesForStatus(Status.PlayerOne);
-    const movesToConsider =
-      p1WinningMoves.length > 0
-        ? openMoves.filter((m) =>
-            p1WinningMoves.some((w) => w.row === m.row && w.col === m.col),
-          )
-        : openMoves;
+    const p1ForkSetupMoves = getForkSetupMovesForStatus(Status.PlayerOne);
+
+    const movesToConsider = (() => {
+      if (botWinningMoves.length > 0) {
+        return openMoves.filter((m) =>
+          botWinningMoves.some((w) => w.row === m.row && w.col === m.col),
+        );
+      }
+
+      if (p1WinningMoves.length > 0) {
+        return openMoves.filter((m) =>
+          p1WinningMoves.some((w) => w.row === m.row && w.col === m.col),
+        );
+      }
+
+      if (p1ForkSetupMoves.length > 0) {
+        return openMoves.filter((m) =>
+          p1ForkSetupMoves.some((w) => w.row === m.row && w.col === m.col),
+        );
+      }
+
+      return openMoves;
+    })();
 
     const scored = movesToConsider.map(evaluateMove);
     scored.sort((a, b) => {
-      // 2) Prefer placements that lead to more checkers in a row (with room for 4).
+      // 4) Prefer placements that lead to more checkers in a row (with room for 4).
       if (b.bestInRow !== a.bestInRow) return b.bestInRow - a.bestInRow;
-      // 3) Tiebreaker: most future possibilities (multiple lines).
+      // 5) Tiebreaker: most future possibilities (multiple lines).
       if (b.multiLineCount !== a.multiLineCount)
         return b.multiLineCount - a.multiLineCount;
       if (b.totalPotential !== a.totalPotential)
         return b.totalPotential - a.totalPotential;
-      // 4) Prefer closest to horizontal center.
+      // 6) Prefer closest to horizontal center.
       if (a.distToCenter !== b.distToCenter)
         return a.distToCenter - b.distToCenter;
-      // 5) Prefer closest to vertical bottom.
+      // 7) Prefer closest to vertical bottom.
       return b.row - a.row;
     });
 
