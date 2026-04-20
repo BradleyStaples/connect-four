@@ -47,16 +47,9 @@ export default function Game() {
 
   /*
   to do
-    * handle when board is not full, but no win is possible ?
-    * real bot strategy
-    * new game / setup modal
-      * Bot difficulty dropdown = random % of mistakes
-    * reset button
+    * reset button once game has started
     * game frame feet at bottom to look like real version
-    * tests
-    * linting errors
-      * refs during render
-      * setState synchronously within an effect
+    * testing
   */
 
   const lastPlayedPosition = getLastPlayedPosition();

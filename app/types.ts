@@ -20,8 +20,6 @@ export interface UpdateRows extends Position {
   status: Status;
 }
 
-export type RowsCountTracker = (boolean | undefined)[][];
-
 export interface Position {
   row: number;
   col: number;

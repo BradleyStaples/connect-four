@@ -1,8 +1,34 @@
-import type {Player, Status, Position, Rows, RowsCountTracker} from '../types';
+import type {Coordinates, Direction, Lines, Player, Position, Rows, Status} from '../types';
 import {Status as StatusValue, Player as PlayerValue} from '../types';
 
 export const ROW_MAX: number = 6;
 export const COL_MAX: number = 7;
+
+export const DIRECTIONS: Direction = {
+  top: {x: 0, y: -1},
+  topRight: {x: 1, y: -1},
+  right: {x: 1, y: 0},
+  bottomRight: {x: 1, y: 1},
+  bottom: {x: 0, y: 1},
+  bottomLeft: {x: -1, y: 1},
+  left: {x: -1, y: 0},
+  topLeft: {x: -1, y: -1},
+};
+
+export const LINES: Lines = {
+  vertical: [DIRECTIONS.top, DIRECTIONS.bottom],
+  horizontal: [DIRECTIONS.left, DIRECTIONS.right],
+  diagonalForwards: [DIRECTIONS.topRight, DIRECTIONS.bottomLeft],
+  diagonalBackwards: [DIRECTIONS.topLeft, DIRECTIONS.bottomRight],
+};
+
+// One representative direction per 4-in-a-row line (avoids duplicates).
+export const LINE_VECTORS: Coordinates[] = [
+  DIRECTIONS.right,
+  DIRECTIONS.bottom,
+  DIRECTIONS.bottomRight,
+  DIRECTIONS.topRight,
+];
 
 export const statusForPlayer = (player: Player): Status => {
   if (player === PlayerValue.PlayerOne) return StatusValue.PlayerOne;
@@ -38,11 +64,5 @@ export const createEmptyRows = () => {
     const status =
       rowIndex === ROW_MAX - 1 ? StatusValue.Open : StatusValue.Ineligible;
     return new Array(COL_MAX).fill(status);
-  });
-};
-
-export const createRowsCountTracker = (): RowsCountTracker => {
-  return new Array(ROW_MAX).fill([]).map(() => {
-    return new Array(COL_MAX).fill(undefined);
   });
 };

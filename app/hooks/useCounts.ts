@@ -1,33 +1,12 @@
 'use client';
 
 import {useCallback, useMemo} from 'react';
-import type {
-  Coordinates,
-  Direction,
-  Lines,
-  Player,
-  Position,
-  Rows,
-  Status,
-} from '../types';
-import {Status as StatusValue, type RowsCountTracker} from '../types';
-import {statusForPlayer, createRowsCountTracker} from '../utils/utils';
+import type {Player, Position, Rows, Status} from '../types';
+import {Status as StatusValue} from '../types';
+import {LINES, statusForPlayer} from '../utils/utils';
 import usePosition from './usePosition';
 
 type Counts = {[k: string]: number};
-
-interface DirectionToCount {
-  status: Status;
-  start: Position;
-  direction: Coordinates;
-  countTracker: RowsCountTracker;
-}
-
-// interface LineCount {
-//   cells: Position[];
-//   length: number;
-//   lineName: string;
-// }
 
 interface CountsForPlayer {
   currentPlayer: Player;
@@ -38,42 +17,8 @@ interface Props {
   rows: Rows;
 }
 
-// real, to do: rank by scores (# in a row)
-// if tied, rank by # of concurrent possibilities it advances
-// if tied still, aim towards center
-
-// to do: how to keep data for counting?
-//   - count bottom to top, left to right
-//   - try to count only once, and only update as plays happen
-//   - bot needs counts for each of its turns to decide where to play
-//      - ?? starting position, end position, length, id ??
-//   - scoring will need to know as soon as line of 4 happens
-
 export default function useCounts({rows}: Props) {
   const {isPositionValid} = usePosition();
-
-  const directions = useMemo<Direction>(() => {
-    return {
-      top: {x: 0, y: -1},
-      topRight: {x: 1, y: -1},
-      right: {x: 1, y: 0},
-      bottomRight: {x: 1, y: 1},
-      bottom: {x: 0, y: 1},
-      bottomLeft: {x: -1, y: 1},
-      left: {x: -1, y: 0},
-      topLeft: {x: -1, y: -1},
-    };
-  }, []);
-
-  const lines = useMemo(() => {
-    const lines: Lines = {
-      vertical: [directions.top, directions.bottom],
-      horizontal: [directions.left, directions.right],
-      diagonalForwards: [directions.topRight, directions.bottomLeft],
-      diagonalBackwards: [directions.topLeft, directions.bottomRight],
-    };
-    return lines;
-  }, [directions]);
 
   const cellIsValid = useCallback(
     (row: number, col: number) => {
@@ -95,69 +40,7 @@ export default function useCounts({rows}: Props) {
     [rows, cellIsValid],
   );
 
-  const countInDirection = ({
-    status,
-    start,
-    direction,
-    countTracker,
-  }: DirectionToCount) => {
-    if (status === StatusValue.Open || status === StatusValue.Ineligible) {
-      return 0;
-    }
-
-    let currentRow = start.row;
-    let currentCol = start.col;
-    let cellMatchesStatus = cellIsInUse(currentRow, currentCol, status);
-    let isAlreadyCounted = countTracker[currentRow][currentCol];
-
-    if (isAlreadyCounted) {
-      return 0;
-    }
-
-    let count = 0;
-    while (cellMatchesStatus) {
-      countTracker[currentRow][currentCol] = true;
-
-      if (isAlreadyCounted) {
-        break;
-      }
-
-      count += 1;
-      currentRow = currentRow + direction.y;
-      currentCol = currentCol + direction.x;
-      cellMatchesStatus = cellIsInUse(currentRow, currentCol, status);
-      isAlreadyCounted = countTracker[currentRow][currentCol];
-    }
-
-    return count;
-  };
-
-  // todo: rework initialCountPosition to use usePosition's getLastPlayedPosition() ?
-  const countsForPlayer = ({
-    currentPlayer,
-    initialCountPosition,
-  }: CountsForPlayer) => {
-    const status = statusForPlayer(currentPlayer);
-    const counts: Counts = {};
-    const countTracker: RowsCountTracker = createRowsCountTracker();
-
-    Object.keys(lines).forEach((lineName) => {
-      const directions = lines[lineName];
-      directions.forEach((direction, directionIndex) => {
-        const key = lineName + directionIndex;
-        counts[key] = countInDirection({
-          status,
-          start: initialCountPosition,
-          direction,
-          countTracker,
-        });
-      });
-    });
-
-    return counts;
-  };
-
-  // todo: rework initialCountPosition to use usePosition's getLastPlayedPosition() ?
+  // to do: rework initialCountPosition to use usePosition's getLastPlayedPosition() ?
   const isWinningPlay = ({
     currentPlayer,
     initialCountPosition,
@@ -168,9 +51,9 @@ export default function useCounts({rows}: Props) {
     let currentCol = initialCountPosition.col;
     let hasFour = false;
 
-    Object.keys(lines).forEach((lineName) => {
+    Object.keys(LINES).forEach((lineName) => {
       counts[lineName] = 1;
-      const directions = lines[lineName];
+      const directions = LINES[lineName];
 
       directions.forEach((direction) => {
         currentRow = initialCountPosition.row;
@@ -203,5 +86,5 @@ export default function useCounts({rows}: Props) {
     );
   }, [rows]);
 
-  return {countsForPlayer, isWinningPlay, isBoardFull};
+  return {isWinningPlay, isBoardFull};
 }
