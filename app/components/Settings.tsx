@@ -19,9 +19,9 @@ export default function Settings({
   })();
 
   return (
-    <>
-      <div className='mt-8 mb-4 text-center'>Set your opponent:</div>
-      <div className='mb-8 flex w-full items-center space-x-4'>
+    <div className='w-full px-4'>
+      <div className='ml-8'>Set your opponent:</div>
+      <div className='flex w-full items-center space-x-4 p-4'>
         <div className='flex-1'>
           <span className='text-sm font-medium'>{Player.PlayerTwo}</span>
           <button
@@ -48,7 +48,6 @@ export default function Settings({
           )}
         </div>
       </div>
-      <br />
-    </>
+    </div>
   );
 }

@@ -52,7 +52,6 @@ export default function Game() {
 
   /*
   to do
-    * game frame feet at bottom to look like real version
     * testing
   */
 
@@ -171,6 +170,10 @@ export default function Game() {
         </div>
         {thinkingOverlay}
         {dropAnimationOverlay}
+      </div>
+      <div className='game-feet relative mx-auto flex'>
+        <div className='game-foot-left absolute'></div>
+        <div className='game-foot-right absolute'></div>
       </div>
       <Settings
         opponentIsBot={opponentIsBot}
