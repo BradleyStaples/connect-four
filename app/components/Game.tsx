@@ -53,6 +53,8 @@ export default function Game() {
   /*
   to do
     * testing
+    * dark mode
+    * tidy up design (opponent toggle vertical align, bottom in general)
   */
 
   const lastPlayedPosition = getLastPlayedPosition();
@@ -138,14 +140,12 @@ export default function Game() {
   };
 
   const handleReset = () => {
-    if (window.confirm('Are you sure you wish to reset?')) {
-      resetRows();
-      resetTurnOrder();
-      setGameHasStarted(false);
-      setIsDisabled(false);
-      setGameIsOver(false);
-      setWinMessage(null);
-    }
+    resetRows();
+    resetTurnOrder();
+    setGameHasStarted(false);
+    setIsDisabled(false);
+    setGameIsOver(false);
+    setWinMessage(null);
   };
 
   return (

@@ -44,13 +44,6 @@
   border-bottom-left-radius: 50%;
 }
 
-/* .game-foot-left::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 50px;
-} */
-
 .cell,
 .disc {
   width: var(--disc-size);
@@ -145,4 +138,35 @@
   position: absolute;
   top: 170px;
   left: 219px;
+}
+
+dialog {
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    background 0.2s,
+    backdrop-filter 0.2s,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+
+dialog[open] {
+  background: #fff;
+  border-radius: 10px;
+}
+
+dialog[open]::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
 }
